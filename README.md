@@ -4,7 +4,7 @@ This repository contains an end-to-end quantitative finance and machine learning
 
 ---
 
-## 📊 Pipeline Architecture
+##  Pipeline Architecture
 
 ```mermaid
 graph TD
@@ -20,7 +20,7 @@ graph TD
 
 ---
 
-## 🚀 Key Features
+##  Key Features
 
 *   **Automated Data Ingestion:** Downloads historical daily data for a diversified multi-asset portfolio (`SPY`, `QQQ`, `TLT`, `GLD`) spanning from January 2021 to June 2026 using Yahoo Finance.
 *   **Quantitative Feature Engineering:** Calculates daily log returns, annualized 21-day rolling volatility, cumulative returns, and peak-to-trough drawdowns for each asset.
@@ -34,7 +34,7 @@ graph TD
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
 *   [QuantProject.ipynb](file:///D:/Git/risk-ml-pipeline/QuantProject.ipynb) — The core Jupyter Notebook containing the Python pipeline code, calculations, machine learning model, database exports, and exploratory plots.
 *   [financial_portfolio.db](file:///D:/Git/risk-ml-pipeline/financial_portfolio.db) — The SQLite database containing tables populated by the Python script.
@@ -43,7 +43,7 @@ graph TD
 
 ---
 
-## 🛠️ Getting Started
+##  Getting Started
 
 ### 1. Prerequisites & Environment Setup
 To run the Python script/notebook, you will need a Python environment with the required scientific libraries installed. It is recommended to use a virtual environment:
@@ -71,7 +71,7 @@ This will:
 
 ---
 
-## 📊 Database Schema
+##  Database Schema
 
 The pipeline exports two primary tables to the [financial_portfolio.db](file:///D:/Git/risk-ml-pipeline/financial_portfolio.db) SQLite database:
 
@@ -100,7 +100,7 @@ Stores the calculated historical risk metrics for the simulated equally-weighted
 
 ---
 
-## 🧠 Methodology & Calculations
+##  Methodology & Calculations
 
 ### 1. Unsupervised Machine Learning for Regimes
 A `KMeans` clustering model ($k=3$) is trained using daily log returns and annualized 21-day rolling volatility of the benchmark index `SPY`. 
@@ -127,7 +127,7 @@ $$\text{ES}_{95} = E[R_p \mid R_p \le \text{VaR}_{95}]$$
 
 ---
 
-## 📈 Power BI Integration
+##  Power BI Integration
 
 The dashboard [Quantitative analysis dashboard.pbix](file:///D:/Git/risk-ml-pipeline/Quantitative%20analysis%20dashboard.pbix) connects directly to the SQLite database. 
 
