@@ -41,7 +41,8 @@ ADVICE_OUTPUT_PATTERNS = [
 CONTEXT_NUMBERS = {1, 2, 3, 4, 5, 21, 63, 95, 99, 250, 252, 500, 0.94, 0.95, 0.99}
 
 _DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-_NUM_RE = re.compile(r"(?<![\w.])[-+]?\$?\d{1,3}(?:,\d{3})*(?:\.\d+)?%?|(?<![\w.])[-+]?\$?\d+(?:\.\d+)?%?")
+# Thousands-separated numbers ("3,747") or plain digit runs ("3747"); never a prefix of a longer run.
+_NUM_RE = re.compile(r"(?<![\w.])[-+]?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\d)%?")
 
 
 @dataclass
@@ -96,9 +97,10 @@ def _allowed_values(facts: dict[str, Fact], extra_text: str = "") -> list[float]
 
 
 def _matches(value: float, allowed: list[float], decimals: int) -> bool:
-    # Tolerate the rounding implied by how many decimals the model printed.
-    tol = max(0.5 * 10 ** (-decimals), 1e-9) + 1e-9
-    return any(abs(value - a) <= tol or (a != 0 and abs(value - a) / abs(a) < 0.005) for a in allowed)
+    # The printed value must be a correct rounding of an allowed value at the precision the
+    # model chose: "1.62%" or "1.6%" for 1.6229%, but not "1.63%"; "3,747" but not "3,760".
+    tol = 0.5 * 10 ** (-decimals) + 1e-9
+    return any(abs(value - a) <= tol for a in allowed)
 
 
 def check_numeric_grounding(text: str, facts: dict[str, Fact], source_text: str = "") -> list[str]:

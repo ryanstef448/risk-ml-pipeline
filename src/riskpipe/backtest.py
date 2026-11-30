@@ -30,11 +30,15 @@ from riskpipe.risk import historical_var_es, normal_var_es
 MIN_REGIME_OBS = 60
 
 
-def ewma_sigma(returns: pd.Series, lam: float) -> pd.Series:
-    """RiskMetrics EWMA volatility; value at t uses returns up to t-1 only."""
+def ewma_sigma(returns: pd.Series, lam: float, seed_obs: int = 20) -> pd.Series:
+    """RiskMetrics EWMA volatility; value at t uses returns up to t-1 only.
+
+    The recursion is seeded with the variance of the first ``seed_obs`` returns, so values
+    before ``seed_obs`` are warm-up only and must never be used to forecast (callers pass
+    ``seed_obs <= window``)."""
     r = returns.to_numpy()
     var = np.empty(len(r))
-    var[0] = np.nanvar(r[:20]) if len(r) >= 20 else np.nanvar(r)
+    var[0] = np.nanvar(r[:seed_obs])
     for t in range(1, len(r)):
         var[t] = lam * var[t - 1] + (1 - lam) * r[t - 1] ** 2
     return pd.Series(np.sqrt(var), index=returns.index)
@@ -46,7 +50,8 @@ def rolling_var_forecasts(port_ret: pd.Series, regimes: pd.Series, *, window: in
     """One-day-ahead VaR forecasts per method/confidence, plus realised returns."""
     r = port_ret.dropna()
     reg = regimes.reindex(r.index)
-    sig = ewma_sigma(r, ewma_lambda)
+    # Seed only from data that precedes the first forecast (day `window`).
+    sig = ewma_sigma(r, ewma_lambda, seed_obs=min(20, window))
     vals, reg_vals = r.to_numpy(), reg.to_numpy()
     # Returns standardised by the EWMA vol forecast made the day before (no look-ahead).
     z = vals / sig.to_numpy()

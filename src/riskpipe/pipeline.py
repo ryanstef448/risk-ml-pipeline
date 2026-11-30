@@ -24,6 +24,17 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def json_safe(obj):
+    """Replace NaN/inf (e.g. basel_zone on 95% rows) with None so the output is strict JSON."""
+    if isinstance(obj, dict):
+        return {k: json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [json_safe(v) for v in obj]
+    if isinstance(obj, float) and not np.isfinite(obj):
+        return None
+    return obj
+
+
 def run_pipeline(cfg: Config, refresh: bool = False) -> dict:
     run_id, started, t0 = uuid.uuid4().hex[:12], _now(), time.perf_counter()
     db = cfg.path(cfg.storage.db_path)
@@ -40,11 +51,11 @@ def run_pipeline(cfg: Config, refresh: bool = False) -> dict:
                                   "last_date": results["data"]["last_date"],
                                   "dq_warnings": len(issues),
                                   "duration_seconds": round(time.perf_counter() - t0, 1),
-                                  "results_json": results})
+                                  "results_json": json_safe(results)})
         results["run"] = {"run_id": run_id, "table_rows": counts, "config_hash": cfg.content_hash}
         out = cfg.path(cfg.reporting.reports_dir) / "latest_results.json"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(results, indent=2, default=str))
+        out.write_text(json.dumps(json_safe(results), indent=2, default=str, allow_nan=False))
         if cfg.storage.bigquery_dataset:
             storage.export_to_bigquery(db, cfg.storage.bigquery_dataset)
         log.info("run %s complete in %.1fs", run_id, time.perf_counter() - t0)

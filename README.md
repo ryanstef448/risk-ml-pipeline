@@ -34,7 +34,7 @@ Gemini key (or Vertex AI credentials) to run the same code against a real model.
 | Look-ahead bias quantified | A naive full-history model labels **12.9%** of days differently from the honest walk-forward model |
 | Tail-risk concentration | QQQ is 25% of capital but **40%** of 95% ES; TLT is 25% of capital but 8% of ES |
 | Out-of-sample VaR backtest | 3,180 days, 5 methods × 2 confidence levels, Kupiec + Christoffersen + Basel traffic light |
-| Tests | 45 unit/integration tests, 93% coverage. LLM eval: 20 golden cases, all thresholds met |
+| Tests | 96 unit/integration tests, 93% coverage. LLM eval: 20 golden cases, all thresholds met |
 
 ![Regimes](docs/img/regime_timeline.png)
 
@@ -140,7 +140,13 @@ Full write-ups (also the RAG corpus): [VaR](docs/methodology/value_at_risk.md) �
 - **No look-ahead anywhere.** Rolling features are trailing-only, and tests assert that appending future
   prices changes no past feature. The regime model is refit monthly on an expanding window; a test asserts that
   past labels are identical whether or not later data exists. Each VaR forecast uses data up to t−1 only; a test
-  plants a −50% shock on the last day and asserts that the same day's forecast doesn't move.
+  plants a −50% shock on the last day and asserts that the same day's forecast doesn't move, and a stricter
+  test rewrites every return and regime label from day t onward and asserts that no forecast dated ≤ t
+  changes, for all five methods.
+- **Independently verified.** `tests/test_verification.py` checks Kupiec, Christoffersen, pinball loss,
+  EWMA, FHS and normal ES against textbook formulas. It recomputes the portfolio statistics, VaR/ES, ES
+  contributions and backtest exception counts from the cached prices, and asserts that every number in this
+  README matches `reports/latest_results.json`.
 - **Stable regime labels.** K-Means cluster ids are arbitrary, so after every refit clusters are ranked by
   centre volatility (0 = calm, 2 = stressed).
 - **Correct portfolio math.** Portfolio returns use *simple* returns (log returns don't aggregate across
@@ -181,7 +187,7 @@ src/riskpipe/
   reporting.py cli.py        charts, `riskpipe` command
   genai/                     facts, guardrails, llm providers, prompts/, rag, briefing, assistant
   evals/                     golden_set.yaml + runner
-tests/                       45 tests (pytest), offline
+tests/                       96 tests (pytest), offline
 docs/methodology/            methodology write-ups = RAG corpus
 notebooks/                   exploration notebook (reads the DB; built by build_notebook.py)
 deploy/                      Dockerfile, Cloud Run Job, GCP setup guide

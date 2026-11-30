@@ -89,7 +89,7 @@ def build_facts(results: dict) -> dict[str, Fact]:
         f[f"backtest_expected_{pct}"] = Fact(row["expected_exceptions"], "ratio",
                                              f"expected exceptions at {pct}%")
         f["backtest_days"] = Fact(row["n_obs"], "count", "out-of-sample backtest days")
-        if row.get("basel_zone"):
+        if isinstance(row.get("basel_zone"), str):
             f["basel_zone_99"] = Fact(row["basel_zone"], "text", "Basel traffic-light zone (99%, last 250 days)")
     return f
 
