@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev,genai]"
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Unit + integration tests (offline, synthetic data, mock LLM)
+        run: pytest --cov=riskpipe --cov-report=term --cov-fail-under=85
+
+      - name: End-to-end pipeline on synthetic market data
+        run: riskpipe --source synthetic run
+
+      - name: Guarded briefing (mock provider)
+        run: riskpipe --source synthetic brief
+
+      - name: LLM evaluation gate (fails the build below thresholds)
+        run: riskpipe --source synthetic eval
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/*.md
+            docs/img/*.png

@@ -1,0 +1,62 @@
+# riskpipe configuration. Every run stores a hash of this file in pipeline_runs so results
+# are traceable to the exact parameters that produced them.
+
+universe:
+  benchmark: SPY                 # regimes are detected on the benchmark
+  assets:                        # ticker: {name, asset_class, weight}
+    SPY: {name: "S&P 500 ETF", asset_class: "US Equity", weight: 0.25}
+    QQQ: {name: "Nasdaq-100 ETF", asset_class: "US Equity (Growth)", weight: 0.25}
+    TLT: {name: "20+ Year Treasury ETF", asset_class: "US Treasuries", weight: 0.25}
+    GLD: {name: "Gold ETF", asset_class: "Commodities", weight: 0.25}
+
+data:
+  source: yfinance               # yfinance | synthetic (offline, deterministic; used in CI)
+  start: "2012-01-01"            # long history: includes 2015, 2018, 2020 and 2022 stress periods
+  end: null                      # null = today
+  cache_dir: data/raw
+  max_retries: 3
+
+features:
+  vol_window: 21                 # trading days (~1 month)
+  long_vol_window: 63            # trading days (~1 quarter)
+  annualization: 252
+
+regimes:
+  n_regimes: 3
+  candidate_k: [2, 3, 4, 5]      # reported via silhouette score
+  min_train_days: 504            # ~2 years before the first out-of-sample label
+  refit_every: 21                # refit the model monthly on an expanding window
+  random_state: 42
+  labels: ["Low Volatility", "Moderate Volatility", "High Volatility / Tail Risk"]
+
+risk:
+  confidence_levels: [0.95, 0.99]
+  monte_carlo_sims: 50000
+  random_state: 7
+
+backtest:
+  window: 500                    # rolling estimation window (trading days)
+  ewma_lambda: 0.94              # RiskMetrics decay
+  methods: [historical, parametric_normal, ewma_normal, filtered_historical, regime_conditional]
+
+storage:
+  db_path: data/riskpipe.db
+  bigquery_dataset: null         # e.g. "my-project.riskpipe" to also export to BigQuery
+
+reporting:
+  img_dir: docs/img
+  reports_dir: reports
+
+llm:
+  provider: mock                 # mock (offline, free) | gemini (AI Studio key) | vertex (GCP)
+  model: gemini-2.5-flash
+  embedding_model: gemini-embedding-001
+  temperature: 0.2
+  max_retries: 1                 # self-correction attempts when guardrails fail
+  vertex_location: us-central1
+  rag:
+    docs_dir: docs/methodology
+    index_path: data/rag_index.npz
+    chunk_chars: 900
+    chunk_overlap: 150
+    top_k: 4

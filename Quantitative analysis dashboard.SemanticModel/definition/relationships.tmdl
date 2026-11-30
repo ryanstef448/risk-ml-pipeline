@@ -1,0 +1,9 @@
+relationship AutoDetected_5c8d3c8b-0843-4ef5-b7bf-0db6b60ea8a3
+	fromColumn: asset_history.market_regime
+	toColumn: portfolio_risk_summary.market_regime
+
+relationship 973a293d-e7f6-4f43-abd6-ce13aef16e5e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: asset_history.date
+	toColumn: LocalDateTable_bf621954-8eb0-49ce-9ade-133a260eda7a.Date
+
