@@ -1,0 +1,30 @@
+# Cloud Run Job definition. Replace PROJECT_ID / REGION, then:
+#   gcloud run jobs replace deploy/cloudrun-job.yaml --region REGION
+apiVersion: run.googleapis.com/v1
+kind: Job
+metadata:
+  name: riskpipe-daily
+  labels:
+    app: riskpipe
+spec:
+  template:
+    spec:
+      taskCount: 1
+      template:
+        spec:
+          serviceAccountName: riskpipe-runner@PROJECT_ID.iam.gserviceaccount.com
+          timeoutSeconds: 900
+          maxRetries: 1
+          containers:
+            - image: REGION-docker.pkg.dev/PROJECT_ID/riskpipe/riskpipe:latest
+              env:
+                - name: RISKPIPE_LLM_PROVIDER
+                  value: vertex                     # Gemini on Vertex AI via the service account
+                - name: GOOGLE_CLOUD_PROJECT
+                  value: PROJECT_ID
+                - name: RISKPIPE_BIGQUERY_DATASET
+                  value: PROJECT_ID.riskpipe        # analytical tables mirrored here each run
+              resources:
+                limits:
+                  cpu: "1"
+                  memory: 2Gi

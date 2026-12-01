@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Quantitative analysis dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "829a271a-30dd-4be0-ab5e-0ab32665e6c6"
+  }
+}

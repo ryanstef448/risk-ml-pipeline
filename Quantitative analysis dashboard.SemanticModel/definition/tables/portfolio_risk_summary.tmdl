@@ -1,0 +1,43 @@
+table portfolio_risk_summary
+	lineageTag: 0a559452-cc2c-4d30-9c25-a93cbf74d3f9
+
+	column market_regime
+		dataType: string
+		lineageTag: 54071aff-5323-42e3-a4db-5c9059b0bc5e
+		summarizeBy: none
+		sourceColumn: market_regime
+
+		annotation SummarizationSetBy = Automatic
+
+	column regime_var_95
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: b875ccbd-31e7-447f-8627-5e750fca01b1
+		summarizeBy: average
+		sourceColumn: regime_var_95
+
+		annotation SummarizationSetBy = User
+
+	column regime_es_95
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1eba0017-8abf-4241-8be8-743f70ec4f4c
+		summarizeBy: average
+		sourceColumn: regime_es_95
+
+		annotation SummarizationSetBy = User
+
+	partition portfolio_risk_summary = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("driver={SQLite3 ODBC Driver};database=D:\New Resume and Work\Juypter\financial_portfolio.db;dsn=dBASE Files", [HierarchicalNavigation=true]),
+				    portfolio_risk_summary_Table = Source{[Name="portfolio_risk_summary",Kind="Table"]}[Data],
+				    #"Replaced Value" = Table.ReplaceValue(portfolio_risk_summary_Table,"High Volatility / Panic","High Volatility / Tail Risk",Replacer.ReplaceText,{"market_regime"})
+				in
+				    #"Replaced Value"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

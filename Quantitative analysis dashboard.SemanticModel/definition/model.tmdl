@@ -1,0 +1,21 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["portfolio_risk_summary","asset_history"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table portfolio_risk_summary
+ref table asset_history
+ref table DateTableTemplate_a0e9d37b-6648-44cd-ba65-2cb78b2d5449
+ref table LocalDateTable_bf621954-8eb0-49ce-9ade-133a260eda7a
+
+ref cultureInfo en-US
+

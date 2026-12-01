@@ -1,0 +1,101 @@
+table asset_history
+	lineageTag: 932aee54-9eb0-4ce7-a98c-553e8f767a27
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4ab6a252-3dd8-4e04-b97f-7f783a6abfb8
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 973a293d-e7f6-4f43-abd6-ce13aef16e5e
+			defaultHierarchy: LocalDateTable_bf621954-8eb0-49ce-9ade-133a260eda7a.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column close_price
+		dataType: double
+		lineageTag: f6d7d6f5-0c93-4de3-bbb9-1e101828932f
+		summarizeBy: sum
+		sourceColumn: close_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ticker
+		dataType: string
+		lineageTag: 98f00c70-90d1-456c-9317-fad2a02f9b18
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column log_return
+		dataType: double
+		lineageTag: cf05e4a3-19ce-4010-8f86-54e95a20984d
+		summarizeBy: sum
+		sourceColumn: log_return
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rolling_vol_21d
+		dataType: double
+		lineageTag: f61907d1-084a-4f42-8787-a5895e9ce517
+		summarizeBy: sum
+		sourceColumn: rolling_vol_21d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cumulative_return
+		dataType: double
+		lineageTag: b302f952-12ca-4a56-a81a-e01383de3890
+		summarizeBy: sum
+		sourceColumn: cumulative_return
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column drawdown
+		dataType: double
+		lineageTag: 34809934-0e65-461e-a019-2cb5368a98c8
+		summarizeBy: sum
+		sourceColumn: drawdown
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column market_regime
+		dataType: string
+		lineageTag: 71e4bb68-6395-4f04-b257-169a6985ba19
+		summarizeBy: none
+		sourceColumn: market_regime
+
+		annotation SummarizationSetBy = Automatic
+
+	partition asset_history = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("driver={SQLite3 ODBC Driver};database=D:\New Resume and Work\Juypter\financial_portfolio.db;dsn=dBASE Files", [HierarchicalNavigation=true]),
+				    asset_history_Table = Source{[Name="asset_history",Kind="Table"]}[Data],
+				    #"Replaced Value" = Table.ReplaceValue(asset_history_Table,"High Volatility / Panic","High Volatility / Tail Risk",Replacer.ReplaceText,{"market_regime"})
+				in
+				    #"Replaced Value"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

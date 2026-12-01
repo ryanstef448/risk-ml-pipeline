@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.coverage
+.pytest_cache/
+
+# Generated data (reproducible with `riskpipe run`)
+data/
+*.db
+reports/latest_results.json
+
+# Secrets
+.env
+
+# Power BI: binary file and local caches (the .pbip project folders are tracked instead)
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
